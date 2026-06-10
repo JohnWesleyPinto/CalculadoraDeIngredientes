@@ -1,0 +1,2022 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>John's Pizzaria - Calculadora de Otimização</title>
+    
+    <!-- Google Fonts: Outfit (títulos) e Inter (corpo) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- DESIGN SYSTEM & VARIÁVEIS (LA DELIZIOSA PALETTE) --- */
+        :root {
+            --bg-primary: #FAF5EC;          /* Creme Claro / Off-white (60% Dominância) */
+            --bg-secondary: #F4EBE1;        /* Tom de contraste suave */
+            --card-bg: #FFFFFF;             /* Cartões limpos e nítidos */
+            --card-border: rgba(93, 64, 55, 0.15); /* Borda suave Marrom Lenha */
+            --text-primary: #3E2723;        /* Marrom escuro para títulos e foco */
+            --text-secondary: #5D4037;      /* Marrom Lenha para o texto base */
+            --text-muted: #8D6E63;          /* Tom rústico suave para legendas */
+            
+            --accent-red: #B71C1C;          /* Vermelho Molho (10% Destaque / Alerta) */
+            --accent-yellow: #FBC02D;       /* Amarelo Mozzarela (30% Estrutura) */
+            --accent-gold: #E5A93C;         /* Dourado Massa (30% Estrutura) */
+            --accent-green: #4CAF50;        /* Manjericão Fresco (Sucesso / Ação) */
+            
+            --glow-red: rgba(183, 28, 28, 0.25);
+            --glow-green: rgba(76, 175, 80, 0.2);
+            --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* --- CONFIGURAÇÕES GERAIS --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-primary);
+            background-image: 
+                radial-gradient(at 10% 20%, rgba(229, 169, 60, 0.08) 0px, transparent 50%),
+                radial-gradient(at 90% 80%, rgba(76, 175, 80, 0.05) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: var(--text-secondary);
+            min-height: 100vh;
+            line-height: 1.5;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        /* --- HEADER & IDENTIDADE --- */
+        header {
+            text-align: center;
+            padding: 2.5rem 1.5rem 1.5rem 1.5rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        header h1.logo-container {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 0.8rem;
+            padding: 0.5rem 1.5rem;
+            border-radius: 50px;
+            background: rgba(93, 64, 55, 0.04);
+            border: 1px solid rgba(93, 64, 55, 0.08);
+            box-shadow: 0 4px 25px rgba(93, 64, 55, 0.02);
+            transition: var(--transition-smooth);
+            cursor: default;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        header h1.logo-container:hover {
+            transform: translateY(-2px);
+            background: rgba(93, 64, 55, 0.06);
+            border-color: rgba(183, 28, 28, 0.15);
+            box-shadow: 0 6px 30px rgba(183, 28, 28, 0.06);
+        }
+
+        header h1 .logo-badge {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-red), #9e1212);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            box-shadow: 0 4px 12px rgba(183, 28, 28, 0.3);
+            border: 2px solid #FFFFFF;
+            position: relative;
+        }
+
+        header h1 .logo-badge::after {
+            content: '';
+            position: absolute;
+            top: -4px;
+            left: -4px;
+            right: -4px;
+            bottom: -4px;
+            border-radius: 50%;
+            border: 1px dashed var(--accent-gold);
+            opacity: 0.8;
+            animation: rotate-dashed 20s linear infinite;
+        }
+
+        @keyframes rotate-dashed {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        header h1 .logo-emoji {
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.15));
+            animation: float 4s ease-in-out infinite;
+            display: inline-block;
+        }
+
+        header h1 .logo-text-group {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            line-height: 0.95;
+        }
+
+        header h1 .logo-brand {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
+        }
+
+        header h1 .logo-subbrand {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--accent-red);
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1.05rem;
+            max-width: 650px;
+            margin: 0 auto;
+            font-weight: 400;
+        }
+
+        /* --- ABAS DE NAVEGAÇÃO --- */
+        .tabs-container {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0.5rem auto 0.5rem auto;
+            padding: 0 1.5rem;
+            display: flex;
+            justify-content: center;
+        }
+
+        .tabs-nav {
+            background: rgba(93, 64, 55, 0.06);
+            border: 1px solid var(--card-border);
+            border-radius: 30px;
+            padding: 0.35rem;
+            display: flex;
+            gap: 0.25rem;
+            box-shadow: 0 4px 15px rgba(93, 64, 55, 0.05);
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            padding: 0.6rem 1.5rem;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-primary);
+            background: rgba(93, 64, 55, 0.05);
+        }
+
+        .tab-btn.active {
+            color: #FFFFFF;
+            background: linear-gradient(135deg, var(--accent-red), #9e1212);
+            box-shadow: 0 4px 12px var(--glow-red);
+        }
+
+        /* --- CONTAINER PRINCIPAL --- */
+        main {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 1rem 1.5rem 3rem 1.5rem;
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 2rem;
+            flex-grow: 1;
+        }
+
+        @media (max-width: 900px) {
+            main {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+        }
+
+        /* --- ESTILOS DOS CARTÕES --- */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 1.75rem;
+            box-shadow: 0 8px 30px rgba(93, 64, 55, 0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            transition: var(--transition-smooth);
+        }
+
+        .card:hover {
+            border-color: rgba(229, 169, 60, 0.3);
+            box-shadow: 0 12px 40px rgba(93, 64, 55, 0.08);
+        }
+
+        .card-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.35rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border-bottom: 1px solid rgba(93, 64, 55, 0.08);
+            padding-bottom: 0.75rem;
+            color: var(--text-primary);
+        }
+
+        .card-title span.icon {
+            color: var(--accent-red);
+        }
+
+        /* --- FORMULÁRIO DE ESTOQUE --- */
+        .inputs-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1.15rem;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .input-label-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .input-label-row label {
+            font-weight: 500;
+            font-size: 0.95rem;
+            color: var(--text-primary);
+            text-transform: capitalize;
+        }
+
+        .input-value-badge {
+            background: rgba(229, 169, 60, 0.1);
+            padding: 0.25rem 0.6rem;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--accent-gold);
+            border: 1px solid rgba(229, 169, 60, 0.18);
+        }
+
+        .range-slider-row {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            background: rgba(93, 64, 55, 0.1);
+            border-radius: 3px;
+            outline: none;
+            transition: var(--transition-smooth);
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-gold), var(--accent-yellow));
+            cursor: pointer;
+            box-shadow: 0 0 8px rgba(229, 169, 60, 0.35);
+            transition: var(--transition-smooth);
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.25);
+        }
+
+        .num-input {
+            width: 85px;
+            padding: 0.4rem;
+            border-radius: 8px;
+            border: 1px solid rgba(93, 64, 55, 0.15);
+            background: #FFFFFF;
+            color: var(--text-primary);
+            font-family: monospace;
+            font-size: 0.95rem;
+            text-align: right;
+            outline: none;
+            transition: var(--transition-smooth);
+        }
+
+        .num-input:focus {
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 8px rgba(229, 169, 60, 0.25);
+        }
+
+        /* --- SELETOR DE MODELO MATEMÁTICO --- */
+        .resolution-toggle-group {
+            background: rgba(93, 64, 55, 0.05);
+            border: 1px solid rgba(93, 64, 55, 0.08);
+            border-radius: 12px;
+            padding: 0.75rem;
+            display: flex;
+            justify-content: space-around;
+            gap: 0.5rem;
+        }
+
+        .toggle-option {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            transition: var(--transition-smooth);
+            padding: 0.35rem 0.75rem;
+            border-radius: 8px;
+        }
+
+        .toggle-option:hover {
+            color: var(--text-primary);
+            background: rgba(93, 64, 55, 0.05);
+        }
+
+        .toggle-option input[type="radio"] {
+            accent-color: var(--accent-red);
+            cursor: pointer;
+            width: 16px;
+            height: 16px;
+        }
+
+        .toggle-option.selected {
+            color: var(--text-primary);
+            background: rgba(183, 28, 28, 0.08);
+            border: 1px solid rgba(183, 28, 28, 0.15);
+        }
+
+        /* --- BOTÃO DE OTIMIZAR --- */
+        .optimize-btn {
+            background: linear-gradient(135deg, var(--accent-red), #9e1212);
+            border: none;
+            border-radius: 12px;
+            color: #FFFFFF;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 700;
+            padding: 1rem;
+            cursor: pointer;
+            box-shadow: 0 4px 15px var(--glow-red);
+            transition: var(--transition-smooth);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            width: 100%;
+        }
+
+        .optimize-btn:hover {
+            background: linear-gradient(135deg, #a81717, #850e0e);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(183, 28, 28, 0.35);
+        }
+
+        .reset-stock-btn {
+            background: rgba(93, 64, 55, 0.08);
+            border: 1px solid rgba(93, 64, 55, 0.2);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 700;
+            padding: 1rem;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            width: 100%;
+        }
+
+        .reset-stock-btn:hover {
+            background: rgba(93, 64, 55, 0.15);
+            transform: translateY(-2px);
+        }
+
+        /* --- PAINEL DE CENÁRIOS DE TESTE --- */
+        .scenarios-container {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .scenario-btn {
+            background: rgba(93, 64, 55, 0.03);
+            border: 1px solid rgba(93, 64, 55, 0.08);
+            border-radius: 12px;
+            padding: 0.85rem 1rem;
+            text-align: left;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+            width: 100%;
+        }
+
+        .scenario-btn:hover {
+            background: rgba(229, 169, 60, 0.08);
+            border-color: var(--accent-gold);
+            transform: translateY(-2px);
+        }
+
+        .scenario-btn.active {
+            background: rgba(229, 169, 60, 0.12);
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 15px rgba(229, 169, 60, 0.15);
+        }
+
+        .scenario-title-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
+
+        .scenario-title {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--text-primary);
+        }
+
+        .scenario-badge {
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 0.15rem 0.4rem;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+
+        .scenario-badge.padrao {
+            background: rgba(229, 169, 60, 0.2);
+            color: #b57a15;
+        }
+
+        .scenario-badge.mucarela {
+            background: rgba(76, 175, 80, 0.2);
+            color: var(--accent-green);
+        }
+
+        .scenario-badge.escassez {
+            background: rgba(183, 28, 28, 0.2);
+            color: var(--accent-red);
+        }
+
+        .scenario-desc {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* --- CARTÕES DE RESULTADO --- */
+        .results-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+            height: 100%;
+        }
+
+        .profit-highlight-card {
+            background: radial-gradient(circle at top right, rgba(76, 175, 80, 0.1), rgba(255, 255, 255, 1));
+            border: 1px solid rgba(76, 175, 80, 0.25);
+            border-radius: 16px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(76, 175, 80, 0.08);
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .profit-highlight-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -50%;
+            width: 200%;
+            height: 100%;
+            background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transform: rotate(30deg);
+            animation: shine 6s linear infinite;
+        }
+
+        .profit-label {
+            font-size: 0.9rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--accent-green);
+        }
+
+        .profit-value {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.6rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            text-shadow: 0 2px 10px rgba(76, 175, 80, 0.15);
+        }
+
+        .pizzas-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .pizza-result-card {
+            background: #FFFFFF;
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 0.5rem;
+            box-shadow: 0 4px 12px rgba(93, 64, 55, 0.04);
+            transition: var(--transition-smooth);
+        }
+
+        .pizza-result-card:hover {
+            transform: scale(1.03);
+            border-color: var(--accent-gold);
+            box-shadow: 0 6px 18px rgba(93, 64, 55, 0.08);
+        }
+
+        .pizza-icon {
+            font-size: 2.2rem;
+            filter: drop-shadow(0 2px 5px rgba(93, 64, 55, 0.15));
+        }
+
+        .pizza-result-name {
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .pizza-result-qty {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        /* --- RELATÓRIO DO ESTOQUE (BARRAS DE CAPACIDADE LIMITE) --- */
+        .stock-report {
+            display: flex;
+            flex-direction: column;
+            gap: 1.3rem;
+        }
+
+        .stock-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .stock-info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+        }
+
+        .stock-item-name {
+            font-weight: 600;
+            font-family: 'Outfit', sans-serif;
+            color: var(--text-primary);
+            text-transform: capitalize;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .stock-item-capacity {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+        }
+
+        .capacity-val {
+            color: var(--accent-gold);
+            font-family: monospace;
+            font-size: 0.95rem;
+            font-weight: 700;
+        }
+
+        .progress-bar-bg {
+            background: rgba(93, 64, 55, 0.08);
+            height: 10px;
+            border-radius: 5px;
+            overflow: hidden;
+            position: relative;
+            border: 1px solid rgba(93, 64, 55, 0.05);
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent-green), #388e3c);
+            border-radius: 5px;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 8px rgba(76, 175, 80, 0.3);
+        }
+
+        .badge-esgotado {
+            background: var(--accent-red);
+            color: #FFFFFF;
+            font-size: 0.7rem;
+            font-weight: 800;
+            padding: 0.15rem 0.45rem;
+            border-radius: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            animation: pulse-red 2s infinite;
+        }
+
+        .stock-details-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-top: 0.1rem;
+            padding: 0 0.1rem;
+        }
+
+        .stock-details-row span strong {
+            color: var(--text-primary);
+            font-family: monospace;
+        }
+
+        /* --- TELA DE EDIÇÃO DE RECEITAS --- */
+        .recipe-edit-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 750px) {
+            .recipe-edit-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .recipe-card-box {
+            background: #FFFFFF;
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            box-shadow: 0 4px 12px rgba(93, 64, 55, 0.04);
+        }
+
+        .recipe-header-row {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            font-size: 1.1rem;
+            border-bottom: 1px solid rgba(93, 64, 55, 0.08);
+            padding-bottom: 0.5rem;
+        }
+
+        .recipe-input-group {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .recipe-input-group label {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+        }
+
+        .recipe-field-input {
+            width: 100%;
+            padding: 0.4rem 0.6rem;
+            border-radius: 6px;
+            border: 1px solid rgba(93, 64, 55, 0.15);
+            background: #FFFFFF;
+            color: var(--text-primary);
+            font-family: monospace;
+            font-size: 0.9rem;
+            outline: none;
+            text-align: right;
+            transition: var(--transition-smooth);
+        }
+
+        .recipe-field-input:focus {
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 6px rgba(229, 169, 60, 0.25);
+        }
+
+        .save-recipes-btn {
+            background: linear-gradient(135deg, var(--accent-green), #388e3c);
+            border: none;
+            border-radius: 12px;
+            color: #FFFFFF;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            padding: 0.9rem;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.2);
+            transition: var(--transition-smooth);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            width: 100%;
+            margin-top: 0.5rem;
+        }
+
+        .save-recipes-btn:hover {
+            background: linear-gradient(135deg, #43a047, #2e7d32);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(76, 175, 80, 0.3);
+        }
+
+        /* --- ALERTA DE DADOS MODIFICADOS --- */
+        .dirty-alert {
+            background: rgba(183, 28, 28, 0.08);
+            border: 1px solid rgba(183, 28, 28, 0.2);
+            border-radius: 8px;
+            padding: 0.5rem 0.75rem;
+            font-size: 0.85rem;
+            color: var(--accent-red);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            animation: pulse-orange 2.5s infinite;
+        }
+
+        /* --- SIMULADOR DE VIABILIDADE --- */
+        .sim-input-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .sim-input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .sim-input-group label {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .sim-num-input {
+            width: 100%;
+            padding: 0.5rem;
+            border-radius: 8px;
+            border: 1px solid rgba(93, 64, 55, 0.15);
+            background: #FFFFFF;
+            color: var(--text-primary);
+            font-family: monospace;
+            font-size: 1rem;
+            text-align: center;
+            outline: none;
+            transition: var(--transition-smooth);
+        }
+
+        .sim-num-input:focus {
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 6px rgba(229, 169, 60, 0.25);
+        }
+
+        .sim-status-box {
+            border-radius: 12px;
+            padding: 0.85rem;
+            text-align: center;
+            font-weight: 700;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: var(--transition-smooth);
+        }
+
+        .sim-status-viable {
+            background: rgba(76, 175, 80, 0.08);
+            border: 1px solid rgba(76, 175, 80, 0.25);
+            color: var(--accent-green);
+        }
+
+        .sim-status-inviable {
+            background: rgba(183, 28, 28, 0.08);
+            border: 1px solid rgba(183, 28, 28, 0.25);
+            color: var(--accent-red);
+        }
+
+        .sim-details-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            font-size: 0.82rem;
+            background: rgba(93, 64, 55, 0.03);
+            border-radius: 8px;
+            padding: 0.75rem;
+            border: 1px solid rgba(93, 64, 55, 0.05);
+        }
+
+        .sim-detail-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--text-secondary);
+        }
+
+        .sim-detail-name {
+            font-weight: 500;
+            text-transform: capitalize;
+        }
+
+        .sim-detail-vals {
+            font-family: monospace;
+        }
+
+        .sim-deficit-badge {
+            color: var(--accent-red);
+            font-weight: 700;
+            margin-left: 0.5rem;
+        }
+
+        /* --- RODAPÉ --- */
+        footer {
+            text-align: center;
+            padding: 1.5rem;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            border-top: 1px solid rgba(93, 64, 55, 0.08);
+            max-width: 1200px;
+            margin: 2rem auto 0 auto;
+            width: 100%;
+        }
+
+        /* --- ANIMAÇÕES --- */
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        @keyframes shine {
+            0% { left: -100%; }
+            50% { left: 150%; }
+            100% { left: 150%; }
+        }
+
+        @keyframes pulse-red {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(183, 28, 28, 0.5);
+                transform: scale(1);
+            }
+            50% {
+                box-shadow: 0 0 8px 2px rgba(183, 28, 28, 0.3);
+                transform: scale(1.02);
+            }
+        }
+
+        @keyframes pulse-orange {
+            0%, 100% { opacity: 0.95; }
+            50% { opacity: 0.6; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1 class="logo-container">
+            <span class="logo-badge">
+                <span class="logo-emoji">🍕</span>
+            </span>
+            <span class="logo-text-group">
+                <span class="logo-brand">John's</span>
+                <span class="logo-subbrand">Pizzaria</span>
+            </span>
+        </h1>
+        <p>Calculadora inteligente de otimização de produção baseada em modelos de Programação Linear para maximização de lucros e balanceamento de estoque.</p>
+    </header>
+
+    <!-- ABAS DE NAVEGAÇÃO -->
+    <div class="tabs-container">
+        <div class="tabs-nav">
+            <button class="tab-btn active" id="tab-btn-otimizacao">
+                <span>📊</span> Calculadora & Otimização
+            </button>
+            <button class="tab-btn" id="tab-btn-receitas">
+                <span>📋</span> Configurar Receitas por Pizza
+            </button>
+        </div>
+    </div>
+
+    <!-- MAIN GRID CONTAINER -->
+    <main>
+        
+        <!-- COLUNA ESQUERDA: PAINEIS DAS ABAS -->
+        <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+            
+            <!-- ABA 1: CONTEÚDO DA CALCULADORA (VISÍVEL POR PADRÃO) -->
+            <div id="tab-content-otimizacao" style="display: flex; flex-direction: column; gap: 1.5rem;">
+                
+                <!-- CARTÃO DE ENTRADAS (ESTOQUE) -->
+                <div class="card">
+                    <div class="card-title">
+                        <span class="icon">⚙️</span> Dados de Estoque
+                    </div>
+                    
+                    <div class="inputs-container">
+                        <!-- SELETOR DE UNIDADE DE MEDIDA -->
+                        <div class="input-group" style="margin-bottom: 0.5rem;">
+                            <label style="font-weight: 500; font-size: 0.95rem; margin-bottom: 0.4rem;">Unidade de Medida</label>
+                            <div class="resolution-toggle-group">
+                                <label class="toggle-option selected" id="unit-label-kg">
+                                    <input type="radio" name="unit-type" id="unit-type-kg" value="kg" checked>
+                                    Kilogramas (kg)
+                                </label>
+                                <label class="toggle-option" id="unit-label-g">
+                                    <input type="radio" name="unit-type" id="unit-type-g" value="g">
+                                    Gramas (g)
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- MASSA -->
+                        <div class="input-group">
+                            <div class="input-label-row">
+                                <label for="massa-range">Massa (<span class="unit-lbl">kg</span>)</label>
+                                <span class="input-value-badge"><span id="massa-badge">10.00</span> <span class="unit-lbl">kg</span></span>
+                            </div>
+                            <div class="range-slider-row">
+                                <input type="range" id="massa-range" min="0" max="30" step="0.1" value="10.0">
+                                <input type="number" id="massa-number" class="num-input" min="0" max="30" step="0.1" value="10.0">
+                            </div>
+                        </div>
+
+                        <!-- QUEIJO -->
+                        <div class="input-group">
+                            <div class="input-label-row">
+                                <label for="queijo-range">Queijo (<span class="unit-lbl">kg</span>)</label>
+                                <span class="input-value-badge"><span id="queijo-badge">5.00</span> <span class="unit-lbl">kg</span></span>
+                            </div>
+                            <div class="range-slider-row">
+                                <input type="range" id="queijo-range" min="0" max="30" step="0.1" value="5.0">
+                                <input type="number" id="queijo-number" class="num-input" min="0" max="30" step="0.1" value="5.0">
+                            </div>
+                        </div>
+
+                        <!-- MOLHO -->
+                        <div class="input-group">
+                            <div class="input-label-row">
+                                <label for="molho-range">Molho (<span class="unit-lbl">kg</span>)</label>
+                                <span class="input-value-badge"><span id="molho-badge">4.00</span> <span class="unit-lbl">kg</span></span>
+                            </div>
+                            <div class="range-slider-row">
+                                <input type="range" id="molho-range" min="0" max="30" step="0.1" value="4.0">
+                                <input type="number" id="molho-number" class="num-input" min="0" max="30" step="0.1" value="4.0">
+                            </div>
+                        </div>
+
+                        <!-- CALABRESA -->
+                        <div class="input-group">
+                            <div class="input-label-row">
+                                <label run="1" for="calabresa-range">Calabresa (<span class="unit-lbl">kg</span>)</label>
+                                <span class="input-value-badge"><span id="calabresa-badge">2.00</span> <span class="unit-lbl">kg</span></span>
+                            </div>
+                            <div class="range-slider-row">
+                                <input type="range" id="calabresa-range" min="0" max="30" step="0.1" value="2.0">
+                                <input type="number" id="calabresa-number" class="num-input" min="0" max="30" step="0.1" value="2.0">
+                            </div>
+                        </div>
+
+                        <!-- SELETOR DE MODO MATEMÁTICO -->
+                        <div class="input-group" style="margin-top: 0.5rem;">
+                            <label style="font-weight: 500; font-size: 0.95rem; margin-bottom: 0.4rem;">Tipo de Otimização (Modelo Matemático)</label>
+                            <div class="resolution-toggle-group">
+                                <label class="toggle-option selected" id="opt-label-continua">
+                                    <input type="radio" name="opt-type" id="opt-type-continua" value="continua" checked>
+                                    Contínua (Fracionária)
+                                </label>
+                                <label class="toggle-option" id="opt-label-inteira">
+                                    <input type="radio" name="opt-type" id="opt-type-inteira" value="inteira">
+                                    Inteira (Discreta)
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ALERTA DE ALTERAÇÃO -->
+                    <div class="dirty-alert" id="dirty-alert" style="display: none;">
+                        ⚠️ Dados modificados. Clique em "Otimizar" para atualizar os resultados!
+                    </div>
+
+                    <!-- BOTÕES DE AÇÃO -->
+                    <div style="display: flex; gap: 0.8rem; margin-top: 0.5rem;">
+                        <button class="optimize-btn" id="btn-otimizar" style="flex: 2;">
+                            Otimizar Produção 🚀
+                        </button>
+                        <button class="reset-stock-btn" id="btn-resetar-estoque" style="flex: 1;">
+                            Resetar 🔄
+                        </button>
+                    </div>
+                </div>
+
+                <!-- CARTÃO DE CENÁRIOS DE TESTE -->
+                <div class="card">
+                    <div class="card-title">
+                        <span class="icon">🧪</span> Cenários Rápidos de Teste
+                    </div>
+                    
+                    <div class="scenarios-container">
+                        <!-- CENÁRIO 1 -->
+                        <button class="scenario-btn active" id="btn-cenario-1">
+                            <div class="scenario-title-row">
+                                <span class="scenario-title">Cenário 1: Estoque Ideal</span>
+                                <span class="scenario-badge padrao">Ideal</span>
+                            </div>
+                            <div class="scenario-desc">Massa: <span class="scen-val" data-kg="20">20</span> <span class="unit-lbl">kg</span> | Queijo: <span class="scen-val" data-kg="10">10</span> <span class="unit-lbl">kg</span> | Molho: <span class="scen-val" data-kg="8">8</span> <span class="unit-lbl">kg</span> | Calabresa: <span class="scen-val" data-kg="4">4</span> <span class="unit-lbl">kg</span>. Ótimo Contínuo: R$ 933,33 (13,33 / 26,67).</div>
+                        </button>
+
+                        <!-- CENÁRIO 2 -->
+                        <button class="scenario-btn" id="btn-cenario-2">
+                            <div class="scenario-title-row">
+                                <span class="scenario-title">Cenário 2: Foco em Pizza de Queijo</span>
+                                <span class="scenario-badge mucarela">Queijo</span>
+                            </div>
+                            <div class="scenario-desc">Massa: <span class="scen-val" data-kg="15">15</span> <span class="unit-lbl">kg</span> | Queijo: <span class="scen-val" data-kg="10">10</span> <span class="unit-lbl">kg</span> | Molho: <span class="scen-val" data-kg="6">6</span> <span class="unit-lbl">kg</span> | Calabresa: <span class="scen-val" data-kg="0">0</span> <span class="unit-lbl">kg</span>. Ótimo Contínuo: R$ 600,00 (30,00 / 0,00).</div>
+                        </button>
+
+                        <!-- CENÁRIO 3 -->
+                        <button class="scenario-btn" id="btn-cenario-3">
+                            <div class="scenario-title-row">
+                                <span class="scenario-title">Cenário 3: Foco em Pizza de Calabresa</span>
+                                <span class="scenario-badge escassez">Calabresa</span>
+                            </div>
+                            <div class="scenario-desc">Massa: <span class="scen-val" data-kg="15">15</span> <span class="unit-lbl">kg</span> | Queijo: <span class="scen-val" data-kg="6">6</span> <span class="unit-lbl">kg</span> | Molho: <span class="scen-val" data-kg="6">6</span> <span class="unit-lbl">kg</span> | Calabresa: <span class="scen-val" data-kg="4.5">4,5</span> <span class="unit-lbl">kg</span>. Ótimo Contínuo: R$ 750,00 (0,00 / 30,00).</div>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ABA 2: CONTEÚDO DE CONFIGURAÇÃO DE RECEITAS (ESCONDIDO POR PADRÃO) -->
+            <div id="tab-content-receitas" style="display: none;" class="card">
+                <div class="card-title">
+                    <span class="icon">📝</span> Configurar Quantidade de Ingrediente por Pizza
+                </div>
+                
+                <p style="font-size: 0.9rem; color: var(--text-secondary);">
+                    Modifique as receitas abaixo (o consumo em <span class="unit-lbl">kg</span> necessário para produzir uma pizza e o lucro líquido obtido) para que o motor matemático calcule as restrições com base nas novas especificações.
+                </p>
+
+                <div class="recipe-edit-grid">
+                    <!-- RECEITA 1: MUÇARELA -->
+                    <div class="recipe-card-box">
+                        <div class="recipe-header-row" style="color: #06b6d4;">
+                            <span>🧀</span> Pizza de Muçarela
+                        </div>
+                        <div class="recipe-input-group">
+                            <label for="rec-muc-lucro">Lucro Unitário (R$)</label>
+                            <input type="number" id="rec-muc-lucro" class="recipe-field-input" step="1" value="20">
+                        </div>
+                        <div class="recipe-input-group">
+                            <label for="rec-muc-massa">Gasto de Massa (<span class="unit-lbl">kg</span>)</label>
+                            <input type="number" id="rec-muc-massa" class="recipe-field-input" step="0.01" value="0.5">
+                        </div>
+                        <div class="recipe-input-group">
+                            <label for="rec-muc-queijo">Gasto de Queijo (<span class="unit-lbl">kg</span>)</label>
+                            <input type="number" id="rec-muc-queijo" class="recipe-field-input" step="0.01" value="0.3">
+                        </div>
+                        <div class="recipe-input-group">
+                            <label for="rec-muc-molho">Gasto de Molho (<span class="unit-lbl">kg</span>)</label>
+                            <input type="number" id="rec-muc-molho" class="recipe-field-input" step="0.01" value="0.2">
+                        </div>
+                        <div class="recipe-input-group">
+                            <label for="rec-muc-calabresa">Gasto de Calabresa (<span class="unit-lbl">kg</span>)</label>
+                            <input type="number" id="rec-muc-calabresa" class="recipe-field-input" step="0.01" value="0.0">
+                        </div>
+                    </div>
+
+                    <!-- RECEITA 2: CALABRESA -->
+                    <div class="recipe-card-box">
+                        <div class="recipe-header-row" style="color: #ff6b35;">
+                            <span>🍕</span> Pizza de Calabresa
+                        </div>
+                        <div class="recipe-input-group">
+                            <label for="rec-cal-lucro">Lucro Unitário (R$)</label>
+                            <input type="number" id="rec-cal-lucro" class="recipe-field-input" step="1" value="25">
+                        </div>
+                        <div class="recipe-input-group">
+                            <label for="rec-cal-massa">Gasto de Massa (<span class="unit-lbl">kg</span>)</label>
+                            <input type="number" id="rec-cal-massa" class="recipe-field-input" step="0.01" value="0.5">
+                        </div>
+                        <div class="recipe-input-group">
+                            <label for="rec-cal-queijo">Gasto de Queijo (<span class="unit-lbl">kg</span>)</label>
+                            <input type="number" id="rec-cal-queijo" class="recipe-field-input" step="0.01" value="0.2">
+                        </div>
+                        <div class="recipe-input-group">
+                            <label for="rec-cal-molho">Gasto de Molho (<span class="unit-lbl">kg</span>)</label>
+                            <input type="number" id="rec-cal-molho" class="recipe-field-input" step="0.01" value="0.2">
+                        </div>
+                        <div class="recipe-input-group">
+                            <label for="rec-cal-calabresa">Gasto de Calabresa (<span class="unit-lbl">kg</span>)</label>
+                            <input type="number" id="rec-cal-calabresa" class="recipe-field-input" step="0.01" value="0.15">
+                        </div>
+                    </div>
+                </div>
+
+                <button class="save-recipes-btn" id="btn-salvar-receitas">
+                    Salvar Configurações e Atualizar 💾
+                </button>
+            </div>
+
+        </div>
+
+        <!-- COLUNA DIREITA: RESULTADOS & SIMULADOR -->
+        <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+            <!-- CARD DE RESULTADOS -->
+            <div class="card">
+                <div class="card-title">
+                    <span class="icon">📊</span> Painel de Resultados da Otimização
+                </div>
+
+                <div class="results-container">
+                    <!-- DESTAQUE DO LUCRO -->
+                    <div class="profit-highlight-card">
+                        <span class="profit-label" id="profit-label-mode">Lucro Máximo (Contínuo)</span>
+                        <span class="profit-value" id="lucro-total">R$ 0,00</span>
+                    </div>
+
+                    <!-- GRADE DE PIZZAS SUGERIDAS -->
+                    <div class="pizzas-grid">
+                        <!-- MUÇARELA -->
+                        <div class="pizza-result-card">
+                            <span class="pizza-icon">🧀</span>
+                            <span class="pizza-result-name">Pizzas de Muçarela</span>
+                            <span class="pizza-result-qty" id="qty-mucarela">0</span>
+                        </div>
+                        <!-- CALABRESA -->
+                        <div class="pizza-result-card">
+                            <span class="pizza-icon">🍕</span>
+                            <span class="pizza-result-name">Pizzas de Calabresa</span>
+                            <span class="pizza-result-qty" id="qty-calabresa">0</span>
+                        </div>
+                    </div>
+
+                    <!-- BARRAS DE CAPACIDADE LIMITE -->
+                    <div style="display: flex; flex-direction: column; gap: 0.6rem;">
+                        <span style="font-size: 0.95rem; font-weight: 600; color: var(--text-primary); border-bottom: 1px solid rgba(93, 64, 55, 0.08); padding-bottom: 0.4rem; display: block;">
+                            Limite de Produção por Ingrediente (Estoque ÷ Consumo):
+                        </span>
+                        
+                        <div class="stock-report">
+                            <!-- MASSA -->
+                            <div class="stock-item">
+                                <div class="stock-info-row">
+                                    <span class="stock-item-name">
+                                        Massa
+                                        <span id="badge-esgotado-massa" class="badge-esgotado" style="display: none;">Recurso Crítico</span>
+                                    </span>
+                                    <span class="stock-item-capacity">
+                                        Permite: <strong id="val-limit-massa" class="capacity-val">0</strong> pizzas
+                                    </span>
+                                </div>
+                                <div class="progress-bar-bg">
+                                    <div class="progress-bar-fill" id="bar-massa"></div>
+                                </div>
+                                <div class="stock-details-row">
+                                    <span>Gasto: <strong id="val-cons-massa">0,00</strong> <span class="unit-lbl">kg</span></span>
+                                    <span>Estoque Total: <strong id="val-init-massa">0,00</strong> <span class="unit-lbl">kg</span></span>
+                                </div>
+                            </div>
+
+                            <!-- QUEIJO -->
+                            <div class="stock-item">
+                                <div class="stock-info-row">
+                                    <span class="stock-item-name">
+                                        Queijo
+                                        <span id="badge-esgotado-queijo" class="badge-esgotado" style="display: none;">Recurso Crítico</span>
+                                    </span>
+                                    <span class="stock-item-capacity">
+                                        Permite: <strong id="val-limit-queijo" class="capacity-val">0</strong> pizzas
+                                    </span>
+                                </div>
+                                <div class="progress-bar-bg">
+                                    <div class="progress-bar-fill" id="bar-queijo"></div>
+                                </div>
+                                <div class="stock-details-row">
+                                    <span>Gasto: <strong id="val-cons-queijo">0,00</strong> <span class="unit-lbl">kg</span></span>
+                                    <span>Estoque Total: <strong id="val-init-queijo">0,00</strong> <span class="unit-lbl">kg</span></span>
+                                </div>
+                            </div>
+
+                            <!-- MOLHO -->
+                            <div class="stock-item">
+                                <div class="stock-info-row">
+                                    <span class="stock-item-name">
+                                        Molho
+                                        <span id="badge-esgotado-molho" class="badge-esgotado" style="display: none;">Recurso Crítico</span>
+                                    </span>
+                                    <span class="stock-item-capacity">
+                                        Permite: <strong id="val-limit-molho" class="capacity-val">0</strong> pizzas
+                                    </span>
+                                </div>
+                                <div class="progress-bar-bg">
+                                    <div class="progress-bar-fill" id="bar-molho"></div>
+                                </div>
+                                <div class="stock-details-row">
+                                    <span>Gasto: <strong id="val-cons-molho">0,00</strong> <span class="unit-lbl">kg</span></span>
+                                    <span>Estoque Total: <strong id="val-init-molho">0,00</strong> <span class="unit-lbl">kg</span></span>
+                                </div>
+                            </div>
+
+                            <!-- CALABRESA -->
+                            <div class="stock-item">
+                                <div class="stock-info-row">
+                                    <span class="stock-item-name">
+                                        Calabresa
+                                        <span id="badge-esgotado-calabresa" class="badge-esgotado" style="display: none;">Recurso Crítico</span>
+                                    </span>
+                                    <span class="stock-item-capacity">
+                                        Permite: <strong id="val-limit-calabresa" class="capacity-val">0</strong> pizzas
+                                    </span>
+                                </div>
+                                <div class="progress-bar-bg">
+                                    <div class="progress-bar-fill" id="bar-calabresa"></div>
+                                </div>
+                                <div class="stock-details-row">
+                                    <span>Gasto: <strong id="val-cons-calabresa">0,00</strong> <span class="unit-lbl">kg</span></span>
+                                    <span>Estoque Total: <strong id="val-init-calabresa">0,00</strong> <span class="unit-lbl">kg</span></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARD DE SIMULADOR DE VIABILIDADE -->
+            <div class="card">
+                <div class="card-title">
+                    <span class="icon">📋</span> Simulador de Viabilidade de Pedidos
+                </div>
+                
+                <p style="font-size: 0.88rem; color: var(--text-muted); margin-top: -0.5rem; line-height: 1.4;">
+                    Insira uma quantidade desejada de pizzas para verificar se os ingredientes disponíveis em estoque são suficientes.
+                </p>
+
+                <div class="sim-input-row">
+                    <div class="sim-input-group">
+                        <label for="sim-qty-mucarela">Muçarela (pizzas)</label>
+                        <input type="number" id="sim-qty-mucarela" class="sim-num-input" min="0" step="1" value="5">
+                    </div>
+                    <div class="sim-input-group">
+                        <label for="sim-qty-calabresa">Calabresa (pizzas)</label>
+                        <input type="number" id="sim-qty-calabresa" class="sim-num-input" min="0" step="1" value="5">
+                    </div>
+                </div>
+
+                <!-- Status da viabilidade -->
+                <div id="sim-status" class="sim-status-box sim-status-viable">
+                    ✔ PEDIDO VIÁVEL
+                </div>
+
+                <!-- Detalhes dos gastos -->
+                <div class="sim-details-list">
+                    <div class="sim-detail-item">
+                        <span class="sim-detail-name">Massa:</span>
+                        <span class="sim-detail-vals" id="sim-detail-massa">0,00 / 0,00 <span class="unit-lbl">kg</span></span>
+                    </div>
+                    <div class="sim-detail-item">
+                        <span class="sim-detail-name">Queijo:</span>
+                        <span class="sim-detail-vals" id="sim-detail-queijo">0,00 / 0,00 <span class="unit-lbl">kg</span></span>
+                    </div>
+                    <div class="sim-detail-item">
+                        <span class="sim-detail-name">Molho:</span>
+                        <span class="sim-detail-vals" id="sim-detail-molho">0,00 / 0,00 <span class="unit-lbl">kg</span></span>
+                    </div>
+                    <div class="sim-detail-item">
+                        <span class="sim-detail-name">Calabresa:</span>
+                        <span class="sim-detail-vals" id="sim-detail-calabresa">0,00 / 0,00 <span class="unit-lbl">kg</span></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        John's Pizzaria | Stack - Python, HTML5, CSS3, JavaScript
+    </footer>
+
+    <!-- --- MOTOR MATEMÁTICO E LÓGICA DA INTERFACE --- -->
+    <script>
+        // --- 1. MODELAGEM DE DOMÍNIO ---
+        class Receita {
+            constructor(nome, lucroUnitario, consumoIngredientes) {
+                this.nome = nome;
+                this.lucroUnitario = lucroUnitario;
+                this.consumoIngredientes = consumoIngredientes; // Ex: { massa: 0.5, queijo: 0.3, ... }
+            }
+        }
+
+        // --- 2. OTIMIZADOR DE PROGRAMAÇÃO LINEAR CONTÍNUA (MÉTODO DOS VÉRTICES / ANALÍTICO 2D) ---
+        class OtimizadorLinearContinua {
+            constructor(receitas, estoqueInicial) {
+                this.receitas = receitas;
+                this.estoqueInicial = estoqueInicial;
+            }
+
+            // Calcula interseção entre duas retas (a1*x + b1*y = c1) e (a2*x + b2*y = c2)
+            calcularIntersecao(l1, l2) {
+                const det = l1.a * l2.b - l2.a * l1.b;
+                if (Math.abs(det) < 1e-12) return null; // Retas paralelas ou coincidentes
+                const x = (l1.c * l2.b - l2.c * l1.b) / det;
+                const y = (l1.a * l2.c - l2.a * l1.c) / det;
+                return { x, y };
+            }
+
+            // Verifica se um vértice de solução é viável nas restrições de estoque
+            eSolucaoViavel(x, y) {
+                // Não negatividade
+                if (x < -1e-9 || y < -1e-9) return false;
+                
+                // Restrições de recursos
+                for (let [ingrediente, estoqueDisponivel] of Object.entries(this.estoqueInicial)) {
+                    const consumoX = this.receitas[0].consumoIngredientes[ingrediente] || 0.0;
+                    const consumoY = this.receitas[1].consumoIngredientes[ingrediente] || 0.0;
+                    const consumoTotal = x * consumoX + y * consumoY;
+                    if (consumoTotal > estoqueDisponivel + 1e-9) {
+                        return false;
+                    }
+                }
+                return true;
+            }
+
+            otimizar() {
+                // Linhas limite das restrições de não negatividade
+                const linhas = [
+                    { a: 1.0, b: 0.0, c: 0.0 }, // x = 0
+                    { a: 0.0, b: 1.0, c: 0.0 }  // y = 0
+                ];
+
+                // Linhas limite de cada ingrediente
+                for (let [ingrediente, estoqueDisponivel] of Object.entries(this.estoqueInicial)) {
+                    const a = this.receitas[0].consumoIngredientes[ingrediente] || 0.0;
+                    const b = this.receitas[1].consumoIngredientes[ingrediente] || 0.0;
+                    if (a > 0 || b > 0) {
+                        linhas.push({ a, b, c: estoqueDisponivel });
+                    }
+                }
+
+                let melhorLucro = -1.0;
+                let melhorX = 0.0;
+                let melhorY = 0.0;
+
+                // Permanece nos limites
+                for (let i = 0; i < linhas.length; i++) {
+                    for (let j = i + 1; j < linhas.length; j++) {
+                        const vertice = this.calcularIntersecao(linhas[i], linhas[j]);
+                        if (vertice) {
+                            if (this.eSolucaoViavel(vertice.x, vertice.y)) {
+                                const lucro = vertice.x * this.receitas[0].lucroUnitario + 
+                                              vertice.y * this.receitas[1].lucroUnitario;
+                                if (lucro > melhorLucro) {
+                                    melhorLucro = lucro;
+                                    melhorX = vertice.x;
+                                    melhorY = vertice.y;
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if (melhorX < 0) melhorX = 0.0;
+                if (melhorY < 0) melhorY = 0.0;
+
+                let consumoFinal = {};
+                let sobrasFinais = {};
+                for (let ingrediente of Object.keys(this.estoqueInicial)) {
+                    const consumoX = this.receitas[0].consumoIngredientes[ingrediente] || 0.0;
+                    const consumoY = this.receitas[1].consumoIngredientes[ingrediente] || 0.0;
+                    const gasto = melhorX * consumoX + melhorY * consumoY;
+                    consumoFinal[ingrediente] = Number(gasto.toFixed(6));
+                    sobrasFinais[ingrediente] = Math.max(0.0, Number((this.estoqueInicial[ingrediente] - gasto).toFixed(6)));
+                }
+
+                let quantidades = {};
+                quantidades[this.receitas[0].nome] = melhorX;
+                quantidades[this.receitas[1].nome] = melhorY;
+
+                return {
+                    quantidades: quantidades,
+                    lucroTotal: Number(melhorLucro.toFixed(2)),
+                    consumo: consumoFinal,
+                    sobras: sobrasFinais
+                };
+            }
+        }
+
+        // --- 3. OTIMIZADOR DE PROGRAMAÇÃO INTEIRA DISCRETA (BUSCA COM BACKTRACKING) ---
+        class OtimizadorInteiroMIP {
+            constructor(receitas, estoqueInicial) {
+                this.receitas = receitas;
+                this.estoqueInicial = estoqueInicial;
+            }
+
+            otimizar() {
+                let melhorLucro = 0.0;
+                let melhoresQuantidades = {};
+                this.receitas.forEach(r => melhoresQuantidades[r.nome] = 0);
+
+                let quantidadesAtuais = {};
+                this.receitas.forEach(r => quantidadesAtuais[r.nome] = 0);
+                let estoqueTrabalho = { ...this.estoqueInicial };
+
+                const calcularLimiteProducaoLocal = (receita, estoque) => {
+                    let limites = [];
+                    for (let [ingrediente, consumoUnitario] of Object.entries(receita.consumoIngredientes)) {
+                        if (consumoUnitario > 0) {
+                            let estoqueDisponivel = estoque[ingrediente] || 0.0;
+                            let limite = Math.floor((estoqueDisponivel + 1e-9) / consumoUnitario);
+                            limites.push(limite);
+                        }
+                    }
+                    return limites.length > 0 ? Math.min(...limites) : 0;
+                };
+
+                const buscar = (indiceReceita, lucroAcumulado) => {
+                    if (indiceReceita === this.receitas.length) {
+                        if (lucroAcumulado > melhorLucro) {
+                            melhorLucro = lucroAcumulado;
+                            melhoresQuantidades = { ...quantidadesAtuais };
+                        }
+                        return;
+                    }
+
+                    let receita = this.receitas[indiceReceita];
+                    let limiteProducao = calcularLimiteProducaoLocal(receita, estoqueTrabalho);
+
+                    for (let q = 0; q <= limiteProducao; q++) {
+                        let viavel = true;
+                        for (let [ingrediente, consumoUnitario] of Object.entries(receita.consumoIngredientes)) {
+                            estoqueTrabalho[ingrediente] -= q * consumoUnitario;
+                            if (estoqueTrabalho[ingrediente] < -1e-9) {
+                                viavel = false;
+                            }
+                        }
+
+                        if (viavel) {
+                            quantidadesAtuais[receita.nome] = q;
+                            buscar(indiceReceita + 1, lucroAcumulado + (q * receita.lucroUnitario));
+                        }
+
+                        for (let [ingrediente, consumoUnitario] of Object.entries(receita.consumoIngredientes)) {
+                            estoqueTrabalho[ingrediente] += q * consumoUnitario;
+                        }
+                    }
+                };
+
+                buscar(0, 0.0);
+
+                let consumoFinal = {};
+                let sobrasFinais = {};
+                for (let ingrediente of Object.keys(this.estoqueInicial)) {
+                    let consumido = 0.0;
+                    this.receitas.forEach(receita => {
+                        let q = melhoresQuantidades[receita.nome] || 0;
+                        consumido += q * (receita.consumoIngredientes[ingrediente] || 0.0);
+                    });
+                    consumoFinal[ingrediente] = Number(consumido.toFixed(3));
+sobrasFinais[ingrediente] = Math.max(0.0, Number((this.estoqueInicial[ingrediente] - consumido).toFixed(3)));
+                }
+
+                return {
+                    quantidades: melhoresQuantidades,
+                    lucroTotal: Number(melhorLucro.toFixed(2)),
+                    consumo: consumoFinal,
+                    sobras: sobrasFinais
+                };
+            }
+        }
+
+        // --- 4. CONFIGURAÇÕES MUTÁVEIS DAS RECEITAS (EM MEMÓRIA) ---
+        let UNIDADE_ATUAL = "kg"; // "kg" ou "g"
+
+        let RECEITAS = [
+            new Receita("Pizza de Muçarela", 20.00, { massa: 0.5, queijo: 0.3, molho: 0.2, calabresa: 0.0 }),
+            new Receita("Pizza de Calabresa", 25.00, { massa: 0.5, queijo: 0.2, molho: 0.2, calabresa: 0.15 })
+        ];
+
+        // --- 5. CONTROLE DAS ABAS DE NAVEGAÇÃO ---
+        const tabBtnOtimizacao = document.getElementById("tab-btn-otimizacao");
+        const tabBtnReceitas = document.getElementById("tab-btn-receitas");
+        const tabContentOtimizacao = document.getElementById("tab-content-otimizacao");
+        const tabContentReceitas = document.getElementById("tab-content-receitas");
+
+        tabBtnOtimizacao.addEventListener("click", () => {
+            tabBtnOtimizacao.classList.add("active");
+            tabBtnReceitas.classList.remove("active");
+            tabContentOtimizacao.style.display = "flex";
+            tabContentReceitas.style.display = "none";
+        });
+
+        tabBtnReceitas.addEventListener("click", () => {
+            tabBtnReceitas.classList.add("active");
+            tabBtnOtimizacao.classList.remove("active");
+            tabContentReceitas.style.display = "flex";
+            tabContentOtimizacao.style.display = "none";
+            carregarFormularioReceitas();
+        });
+
+        function carregarFormularioReceitas() {
+            const muc = RECEITAS[0];
+            const cal = RECEITAS[1];
+
+            document.getElementById("rec-muc-lucro").value = muc.lucroUnitario;
+            document.getElementById("rec-muc-massa").value = muc.consumoIngredientes.massa;
+            document.getElementById("rec-muc-queijo").value = muc.consumoIngredientes.queijo;
+            document.getElementById("rec-muc-molho").value = muc.consumoIngredientes.molho;
+            document.getElementById("rec-muc-calabresa").value = muc.consumoIngredientes.calabresa;
+
+            document.getElementById("rec-cal-lucro").value = cal.lucroUnitario;
+            document.getElementById("rec-cal-massa").value = cal.consumoIngredientes.massa;
+            document.getElementById("rec-cal-queijo").value = cal.consumoIngredientes.queijo;
+            document.getElementById("rec-cal-molho").value = cal.consumoIngredientes.molho;
+            document.getElementById("rec-cal-calabresa").value = cal.consumoIngredientes.calabresa;
+        }
+
+        document.getElementById("btn-salvar-receitas").addEventListener("click", () => {
+            RECEITAS = [
+                new Receita("Pizza de Muçarela", parseFloat(document.getElementById("rec-muc-lucro").value) || 0, {
+                    massa: parseFloat(document.getElementById("rec-muc-massa").value) || 0,
+                    queijo: parseFloat(document.getElementById("rec-muc-queijo").value) || 0,
+                    molho: parseFloat(document.getElementById("rec-muc-molho").value) || 0,
+                    calabresa: parseFloat(document.getElementById("rec-muc-calabresa").value) || 0
+                }),
+                new Receita("Pizza de Calabresa", parseFloat(document.getElementById("rec-cal-lucro").value) || 0, {
+                    massa: parseFloat(document.getElementById("rec-cal-massa").value) || 0,
+                    queijo: parseFloat(document.getElementById("rec-cal-queijo").value) || 0,
+                    molho: parseFloat(document.getElementById("rec-cal-molho").value) || 0,
+                    calabresa: parseFloat(document.getElementById("rec-cal-calabresa").value) || 0
+                })
+            ];
+
+            tabBtnOtimizacao.click();
+            mostrarAlertaAlterado();
+            calcularEOtimalizar();
+        });
+
+        // --- 6. MAPEAMENTO DE ELEMENTOS E SINCRONIZAÇÃO DE ESTOQUES ---
+        const ingredientes = ["massa", "queijo", "molho", "calabresa"];
+        const inputs = {};
+
+        ingredientes.forEach(ing => {
+            inputs[ing] = {
+                range: document.getElementById(`${ing}-range`),
+                number: document.getElementById(`${ing}-number`),
+                badge: document.getElementById(`${ing}-badge`),
+                bar: document.getElementById(`bar-${ing}`),
+                valCons: document.getElementById(`val-cons-${ing}`),
+                valInit: document.getElementById(`val-init-${ing}`),
+                valLimit: document.getElementById(`val-limit-${ing}`),
+                badgeEsgotado: document.getElementById(`badge-esgotado-${ing}`)
+            };
+
+            inputs[ing].range.addEventListener("input", (e) => {
+                const valor = parseFloat(e.target.value);
+                inputs[ing].number.value = valor;
+                inputs[ing].badge.textContent = valor.toFixed(UNIDADE_ATUAL === "g" ? 0 : 2);
+                calcularEOtimalizar();
+            });
+
+            inputs[ing].number.addEventListener("input", (e) => {
+                let valor = parseFloat(e.target.value) || 0;
+                const max = parseFloat(inputs[ing].range.max);
+                if (valor > max) valor = max;
+                if (valor < 0) valor = 0;
+                inputs[ing].range.value = valor;
+                inputs[ing].badge.textContent = valor.toFixed(UNIDADE_ATUAL === "g" ? 0 : 2);
+                calcularEOtimalizar();
+            });
+        });
+
+        const radContinua = document.getElementById("opt-type-continua");
+        const radInteira = document.getElementById("opt-type-inteira");
+        const lblContinua = document.getElementById("opt-label-continua");
+        const lblInteira = document.getElementById("opt-label-inteira");
+
+        radContinua.addEventListener("change", () => {
+            lblContinua.classList.add("selected");
+            lblInteira.classList.remove("selected");
+            calcularEOtimalizar();
+        });
+
+        radInteira.addEventListener("change", () => {
+            lblInteira.classList.add("selected");
+            lblContinua.classList.remove("selected");
+            calcularEOtimalizar();
+        });
+
+        // --- 6.5. MAPEAMENTO E EVENTOS DO SELETOR DE UNIDADES ---
+        const radKg = document.getElementById("unit-type-kg");
+        const radG = document.getElementById("unit-type-g");
+        const lblKg = document.getElementById("unit-label-kg");
+        const lblG = document.getElementById("unit-label-g");
+
+        radKg.addEventListener("change", () => {
+            lblKg.classList.add("selected");
+            lblG.classList.remove("selected");
+            converterUnidades("kg");
+        });
+
+        radG.addEventListener("change", () => {
+            lblG.classList.add("selected");
+            lblKg.classList.remove("selected");
+            converterUnidades("g");
+        });
+
+        function converterUnidades(novaUnidade) {
+            if (novaUnidade === UNIDADE_ATUAL) return;
+            
+            const fator = (novaUnidade === "g") ? 1000 : 0.001;
+            UNIDADE_ATUAL = novaUnidade;
+
+            // 1. Atualiza todos os rótulos de unidade no HTML
+            document.querySelectorAll(".unit-lbl").forEach(el => {
+                el.textContent = novaUnidade;
+            });
+
+            // 1.5. Atualiza os valores descritivos dos cenários
+            document.querySelectorAll(".scen-val").forEach(el => {
+                const kgVal = parseFloat(el.getAttribute("data-kg"));
+                if (!isNaN(kgVal)) {
+                    if (novaUnidade === "g") {
+                        el.textContent = (kgVal * 1000).toFixed(0);
+                    } else {
+                        el.textContent = kgVal.toString().replace(".", ",");
+                    }
+                }
+            });
+
+            // 2. Converte limites de estoque e valores atuais
+            const limitesConfig = {
+                massa: { kg: 30, g: 30000, step: { kg: 0.1, g: 100 } },
+                queijo: { kg: 30, g: 30000, step: { kg: 0.1, g: 100 } },
+                molho: { kg: 30, g: 30000, step: { kg: 0.1, g: 100 } },
+                calabresa: { kg: 30, g: 30000, step: { kg: 0.1, g: 100 } }
+            };
+
+            ingredientes.forEach(ing => {
+                const config = limitesConfig[ing];
+                const maxLimite = (novaUnidade === "g") ? config.g : config.kg;
+                const stepLimite = (novaUnidade === "g") ? config.step.g : config.step.kg;
+
+                let valorAtual = parseFloat(inputs[ing].number.value) || 0;
+                valorAtual = valorAtual * fator;
+
+                inputs[ing].range.max = maxLimite;
+                inputs[ing].range.step = stepLimite;
+                inputs[ing].range.value = valorAtual;
+
+                inputs[ing].number.max = maxLimite;
+                inputs[ing].number.step = stepLimite;
+                inputs[ing].number.value = valorAtual;
+
+                inputs[ing].badge.textContent = valorAtual.toFixed(novaUnidade === "g" ? 0 : 2);
+            });
+
+            // 3. Converte os coeficientes de receitas em memória
+            RECEITAS.forEach(rec => {
+                for (let ing of Object.keys(rec.consumoIngredientes)) {
+                    rec.consumoIngredientes[ing] = rec.consumoIngredientes[ing] * fator;
+                }
+            });
+
+            carregarFormularioReceitas();
+            calcularEOtimalizar();
+        }
+
+        function mostrarAlertaAlterado() {
+            document.getElementById("dirty-alert").style.display = "flex";
+            desmarcarBotoesCenarios();
+        }
+
+        function ocultarAlertaAlterado() {
+            document.getElementById("dirty-alert").style.display = "none";
+        }
+
+        // --- 7. FUNÇÃO DE CÁLCULO ATIVADA POR BOTÃO ---
+        function calcularEOtimalizar() {
+            ocultarAlertaAlterado();
+
+            const estoqueAtual = {
+                massa: parseFloat(inputs.massa.number.value) || 0,
+                queijo: parseFloat(inputs.queijo.number.value) || 0,
+                molho: parseFloat(inputs.molho.number.value) || 0,
+                calabresa: parseFloat(inputs.calabresa.number.value) || 0
+            };
+
+            const modoInteiro = radInteira.checked;
+            
+            let otimizador;
+            if (modoInteiro) {
+                otimizador = new OtimizadorInteiroMIP(RECEITAS, estoqueAtual);
+                document.getElementById("profit-label-mode").textContent = "Lucro Máximo (Inteiro)";
+            } else {
+                otimizador = new OtimizadorLinearContinua(RECEITAS, estoqueAtual);
+                document.getElementById("profit-label-mode").textContent = "Lucro Máximo (Contínuo)";
+            }
+
+            const resultado = otimizador.otimizar();
+
+            // Exibe o lucro
+            document.getElementById("lucro-total").textContent = `R$ ${resultado.lucroTotal.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+            // Exibe as quantidades
+            const qtyMucarela = resultado.quantidades["Pizza de Muçarela"] || 0;
+            const qtyCalabresa = resultado.quantidades["Pizza de Calabresa"] || 0;
+            const totalPizzas = qtyMucarela + qtyCalabresa;
+
+            if (modoInteiro) {
+                document.getElementById("qty-mucarela").textContent = qtyMucarela.toString();
+                document.getElementById("qty-calabresa").textContent = qtyCalabresa.toString();
+            } else {
+                document.getElementById("qty-mucarela").textContent = formatarDecimal(qtyMucarela);
+                document.getElementById("qty-calabresa").textContent = formatarDecimal(qtyCalabresa);
+            }
+
+            // Calcula o limite individual (pizzas permitidas por ingrediente sozinho)
+            const limitesPizzas = {};
+            ingredientes.forEach(ing => {
+                const totalInicial = estoqueAtual[ing];
+                const totalConsumido = resultado.consumo[ing];
+
+                let limitePizzas = Infinity;
+                if (totalConsumido > 0) {
+                    limitePizzas = totalPizzas * (totalInicial / totalConsumido);
+                } else if (totalInicial === 0) {
+                    limitePizzas = 0;
+                }
+                limitesPizzas[ing] = limitePizzas;
+            });
+
+            // Encontra o menor limite (que define o gargalo/recurso crítico)
+            let menorLimite = Infinity;
+            ingredientes.forEach(ing => {
+                if (limitesPizzas[ing] < menorLimite) {
+                    menorLimite = limitesPizzas[ing];
+                }
+            });
+
+            // Atualiza visualizadores e progress bars baseado no limite de pizzas permitidas
+            const decimals = (UNIDADE_ATUAL === "g") ? 0 : 2;
+            ingredientes.forEach(ing => {
+                const totalInicial = estoqueAtual[ing];
+                const totalConsumido = resultado.consumo[ing];
+                const limite = limitesPizzas[ing];
+                
+                inputs[ing].valInit.textContent = totalInicial.toFixed(decimals).replace('.', ',');
+                inputs[ing].valCons.textContent = totalConsumido.toFixed(decimals).replace('.', ',');
+
+                if (limite === Infinity) {
+                    inputs[ing].valLimit.textContent = "Ilimitado";
+                } else {
+                    inputs[ing].valLimit.textContent = formatarCapacidade(limite);
+                }
+
+                // Ajusta a barra proporcional ao consumo (porcentagem do estoque consumido)
+                let percentualBarra = 0;
+                if (totalInicial > 0) {
+                    percentualBarra = (totalConsumido / totalInicial) * 100;
+                } else {
+                    percentualBarra = 100; // Estoque zerado é considerado 100% consumido/esgotado
+                }
+                if (percentualBarra > 100) percentualBarra = 100;
+                if (percentualBarra < 0) percentualBarra = 0;
+                inputs[ing].bar.style.width = `${percentualBarra}%`;
+
+                // Identifica se é o recurso crítico (usado mais de 90% do estoque inicial)
+                const eRecursoCritico = (totalInicial === 0 || (totalInicial > 0 && totalConsumido >= 0.9 * totalInicial - 1e-9));
+
+                if (eRecursoCritico) {
+                    inputs[ing].badgeEsgotado.style.display = "inline-block";
+                    inputs[ing].bar.style.background = "linear-gradient(90deg, var(--accent-red), #9e1212)";
+                    inputs[ing].bar.style.boxShadow = "0 0 8px rgba(183, 28, 28, 0.4)";
+                } else {
+                    inputs[ing].badgeEsgotado.style.display = "none";
+                    inputs[ing].bar.style.background = "linear-gradient(90deg, var(--accent-green), #388e3c)";
+                    inputs[ing].bar.style.boxShadow = "0 0 8px rgba(76, 175, 80, 0.3)";
+                }
+            });
+
+            // Atualiza o simulador de viabilidade
+            atualizarSimuladorViabilidade();
+        }
+
+        function formatarDecimal(valor) {
+            if (Number.isInteger(valor)) return valor.toString();
+            return parseFloat(valor.toFixed(6)).toString().replace('.', ',');
+        }
+
+        function formatarCapacidade(valor) {
+            if (Number.isInteger(valor)) return valor.toString();
+            // Limita a exibição da capacidade em pizzas a no máximo 2 casas decimais
+            return parseFloat(valor.toFixed(2)).toString().replace('.', ',');
+        }
+
+        document.getElementById("btn-otimizar").addEventListener("click", calcularEOtimalizar);
+
+        // --- 7.5. LÓGICA DO SIMULADOR DE VIABILIDADE ---
+        function atualizarSimuladorViabilidade() {
+            const qtyMucarela = parseFloat(document.getElementById("sim-qty-mucarela").value) || 0;
+            const qtyCalabresa = parseFloat(document.getElementById("sim-qty-calabresa").value) || 0;
+
+            const estoqueAtual = {
+                massa: parseFloat(inputs.massa.number.value) || 0,
+                queijo: parseFloat(inputs.queijo.number.value) || 0,
+                molho: parseFloat(inputs.molho.number.value) || 0,
+                calabresa: parseFloat(inputs.calabresa.number.value) || 0
+            };
+
+            const receitas = RECEITAS;
+            const requeridos = {
+                massa: qtyMucarela * (receitas[0].consumoIngredientes.massa || 0) + qtyCalabresa * (receitas[1].consumoIngredientes.massa || 0),
+                queijo: qtyMucarela * (receitas[0].consumoIngredientes.queijo || 0) + qtyCalabresa * (receitas[1].consumoIngredientes.queijo || 0),
+                molho: qtyMucarela * (receitas[0].consumoIngredientes.molho || 0) + qtyCalabresa * (receitas[1].consumoIngredientes.molho || 0),
+                calabresa: qtyMucarela * (receitas[0].consumoIngredientes.calabresa || 0) + qtyCalabresa * (receitas[1].consumoIngredientes.calabresa || 0)
+            };
+
+            let viavel = true;
+            const decimals = (UNIDADE_ATUAL === "g") ? 0 : 2;
+
+            ingredientes.forEach(ing => {
+                const req = requeridos[ing];
+                const est = estoqueAtual[ing];
+                const diff = est - req;
+
+                const detailEl = document.getElementById(`sim-detail-${ing}`);
+                let valStr = `${req.toFixed(decimals).replace('.', ',')} / ${est.toFixed(decimals).replace('.', ',')} <span class="unit-lbl">${UNIDADE_ATUAL}</span>`;
+
+                if (diff < -1e-9) {
+                    viavel = false;
+                    const deficit = Math.abs(diff);
+                    valStr += ` <span class="sim-deficit-badge">(Falta: ${deficit.toFixed(decimals).replace('.', ',')} <span class="unit-lbl">${UNIDADE_ATUAL}</span>)</span>`;
+                }
+                detailEl.innerHTML = valStr;
+            });
+
+            const statusEl = document.getElementById("sim-status");
+            if (viavel) {
+                statusEl.textContent = "✔ PEDIDO VIÁVEL";
+                statusEl.className = "sim-status-box sim-status-viable";
+            } else {
+                statusEl.textContent = "❌ ESTOQUE INSUFICIENTE";
+                statusEl.className = "sim-status-box sim-status-inviable";
+            }
+        }
+
+        document.getElementById("sim-qty-mucarela").addEventListener("input", atualizarSimuladorViabilidade);
+        document.getElementById("sim-qty-calabresa").addEventListener("input", atualizarSimuladorViabilidade);
+
+        // --- 8. LÓGICA DE GERENCIAMENTO DE CENÁRIOS DE TESTE ---
+        const cenarios = {
+            1: { massa: 20.0, queijo: 10.0, molho: 8.0, calabresa: 4.0 },
+            2: { massa: 15.0, queijo: 10.0, molho: 6.0, calabresa: 0.0 },
+            3: { massa: 15.0, queijo: 6.0, molho: 6.0, calabresa: 4.5 }
+        };
+
+        const botoesCenarios = {
+            1: document.getElementById("btn-cenario-1"),
+            2: document.getElementById("btn-cenario-2"),
+            3: document.getElementById("btn-cenario-3")
+        };
+
+        function aplicarCenario(id) {
+            const dados = cenarios[id];
+            const mult = (UNIDADE_ATUAL === "g") ? 1000 : 1;
+            
+            RECEITAS = [
+                new Receita("Pizza de Muçarela", 20.00, { 
+                    massa: 0.5 * mult, 
+                    queijo: 0.3 * mult, 
+                    molho: 0.2 * mult, 
+                    calabresa: 0.0 * mult 
+                }),
+                new Receita("Pizza de Calabresa", 25.00, { 
+                    massa: 0.5 * mult, 
+                    queijo: 0.2 * mult, 
+                    molho: 0.2 * mult, 
+                    calabresa: 0.15 * mult 
+                })
+            ];
+            carregarFormularioReceitas();
+
+            radContinua.checked = true;
+            lblContinua.classList.add("selected");
+            lblInteira.classList.remove("selected");
+
+            const decimals = (UNIDADE_ATUAL === "g") ? 0 : 2;
+
+            ingredientes.forEach(ing => {
+                const valorConvertido = dados[ing] * mult;
+                inputs[ing].range.value = valorConvertido;
+                inputs[ing].number.value = valorConvertido;
+                inputs[ing].badge.textContent = valorConvertido.toFixed(decimals);
+            });
+
+            Object.keys(botoesCenarios).forEach(key => {
+                if (parseInt(key) === id) {
+                    botoesCenarios[key].classList.add("active");
+                } else {
+                    botoesCenarios[key].classList.remove("active");
+                }
+            });
+
+            calcularEOtimalizar();
+        }
+
+        function desmarcarBotoesCenarios() {
+            Object.values(botoesCenarios).forEach(btn => btn.classList.remove("active"));
+        }
+
+        Object.keys(botoesCenarios).forEach(id => {
+            botoesCenarios[id].addEventListener("click", () => aplicarCenario(parseInt(id)));
+        });
+
+        // --- 8.5. BOTÃO DE RESETAR ESTOQUE ---
+        document.getElementById("btn-resetar-estoque").addEventListener("click", () => {
+            const defaults = { massa: 0.0, queijo: 0.0, molho: 0.0, calabresa: 0.0 };
+            const decimals = (UNIDADE_ATUAL === "g") ? 0 : 2;
+
+            ingredientes.forEach(ing => {
+                const valorDefault = defaults[ing];
+                inputs[ing].range.value = valorDefault;
+                inputs[ing].number.value = valorDefault;
+                inputs[ing].badge.textContent = valorDefault.toFixed(decimals);
+            });
+            
+            desmarcarBotoesCenarios();
+            calcularEOtimalizar();
+        });
+
+        // --- 9. INICIALIZAÇÃO ---
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", () => aplicarCenario(1));
+        } else {
+            aplicarCenario(1);
+        }
+    </script>
+</body>
+</html>
